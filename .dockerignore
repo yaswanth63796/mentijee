@@ -1,0 +1,33 @@
+# ============================================================
+# Docker build context exclusions — keeps image build fast
+# and prevents secrets from leaking into the image
+# ============================================================
+
+# Compiled output (the builder stage compiles fresh inside Docker)
+target/
+
+# Git history
+.git/
+.gitignore
+.gitattributes
+
+# IDE files
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.mvn/wrapper/maven-wrapper.jar
+
+# Secrets — NEVER bake these into the image
+.env
+.env.local
+.env.*.local
+
+# Docs / temp files
+*.md
+HELP.md
+
+# OS junk
+.DS_Store
+Thumbs.db
