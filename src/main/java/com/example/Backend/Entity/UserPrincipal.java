@@ -34,6 +34,12 @@ public class UserPrincipal implements UserDetails {
                 new SimpleGrantedAuthority("ROLE_USER")
             );
         }
+        if (role.equals("STUDENT") || role.equals("ROLE_STUDENT")) {
+            return java.util.List.of(
+                new SimpleGrantedAuthority("ROLE_STUDENT"),
+                new SimpleGrantedAuthority("ROLE_USER")
+            );
+        }
         return Collections.singleton(new SimpleGrantedAuthority("ROLE_USER"));
     }
 

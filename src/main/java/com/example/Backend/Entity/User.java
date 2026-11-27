@@ -25,6 +25,8 @@ public class User {
       private String gender;
       private String password;
       private String role;
+      private String phone;
+      private String targetCategory;
 
 
 
