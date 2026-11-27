@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
+import StudentDashboard from './pages/StudentDashboard';
 import Dashboard from './pages/Dashboard';
 import QuestionPractice from './pages/QuestionPractice';
 import FinalResult from './pages/FinalResult';
@@ -12,11 +13,14 @@ import ContestDetail from './pages/ContestDetail';
 import ContestWorkspace from './pages/ContestWorkspace';
 import ContestResult from './pages/ContestResult';
 import ContestLeaderboard from './pages/ContestLeaderboard';
-import AdminLogin from './pages/AdminLogin';
+import Login from './pages/Login';
+import Register from './pages/Register';
 import AdminContestsDashboard from './pages/AdminContestsDashboard';
 import AdminRoute from './components/AdminRoute';
+import ProtectedRoute from './components/ProtectedRoute';
 import { PracticeProvider } from './context/PracticeContext';
 import { AuthProvider } from './context/AuthContext';
+import './redesign.css';
 import './index.css';
 
 function App() {
@@ -25,23 +29,29 @@ function App() {
       <PracticeProvider>
         <div className="app-container">
           <Routes>
+            {/* Public Routes */}
             <Route path="/" element={<Home />} />
-            <Route path="/subjects" element={<Dashboard />} />
-            <Route path="/practice/:subjectId" element={<QuestionPractice />} />
-            <Route path="/results" element={<FinalResult />} />
-            <Route path="/history" element={<TestHistory />} />
-            <Route path="/history/:id" element={<TestDetail />} />
-            <Route path="/performance" element={<PerformanceDashboard />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/admin/login" element={<Navigate to="/login" replace />} />
 
-            {/* Contests Routes */}
-            <Route path="/contests" element={<ContestsList />} />
-            <Route path="/contests/:id" element={<ContestDetail />} />
-            <Route path="/contests/:id/workspace" element={<ContestWorkspace />} />
-            <Route path="/contests/:id/result" element={<ContestResult />} />
-            <Route path="/contests/:id/leaderboard" element={<ContestLeaderboard />} />
+            {/* Protected Student Routes — require login */}
+            <Route path="/dashboard" element={<ProtectedRoute><StudentDashboard /></ProtectedRoute>} />
+            <Route path="/subjects" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/practice/:subjectId" element={<ProtectedRoute><QuestionPractice /></ProtectedRoute>} />
+            <Route path="/results" element={<ProtectedRoute><FinalResult /></ProtectedRoute>} />
+            <Route path="/history" element={<ProtectedRoute><TestHistory /></ProtectedRoute>} />
+            <Route path="/history/:id" element={<ProtectedRoute><TestDetail /></ProtectedRoute>} />
+            <Route path="/performance" element={<ProtectedRoute><PerformanceDashboard /></ProtectedRoute>} />
+
+            {/* Protected Contest Routes — require login */}
+            <Route path="/contests" element={<ProtectedRoute><ContestsList /></ProtectedRoute>} />
+            <Route path="/contests/:id" element={<ProtectedRoute><ContestDetail /></ProtectedRoute>} />
+            <Route path="/contests/:id/workspace" element={<ProtectedRoute><ContestWorkspace /></ProtectedRoute>} />
+            <Route path="/contests/:id/result" element={<ProtectedRoute><ContestResult /></ProtectedRoute>} />
+            <Route path="/contests/:id/leaderboard" element={<ProtectedRoute><ContestLeaderboard /></ProtectedRoute>} />
 
             {/* Admin Routes */}
-            <Route path="/admin/login" element={<AdminLogin />} />
             <Route
               path="/admin/contests"
               element={

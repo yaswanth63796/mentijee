@@ -1,0 +1,7 @@
+# Netlify redirect rule — required for React SPA (React Router)
+# Without this, refreshing any page (e.g. /contests) gives a 404 on Netlify
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

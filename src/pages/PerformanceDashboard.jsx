@@ -8,7 +8,7 @@ import {
   BarChart2, ArrowLeft, History, Trophy, Clock,
   Target, TrendingUp, Zap, RefreshCw, AlertCircle
 } from 'lucide-react';
-import Navbar from '../components/Navbar';
+import StudentSidebar from '../components/StudentSidebar';
 import { getAnalytics } from '../api/testResultApi';
 
 /* ─── Custom tooltip wrapper ─────────────────────────────────── */
@@ -79,10 +79,11 @@ const PerformanceDashboard = () => {
   const noData = !analytics || analytics.totalTests === 0;
 
   return (
-    <div className="menti-page-wrapper">
-      <Navbar />
+    <div className="mj-dashboard-layout">
+      <StudentSidebar activeItem="performance" />
 
-      <main className="history-page">
+      <main className="mj-dashboard-main">
+        <div className="mj-dashboard-content" style={{ paddingTop: '2.5rem' }}>
         {/* Page header */}
         <div className="history-header">
           <div>
@@ -273,6 +274,7 @@ const PerformanceDashboard = () => {
             </ChartSection>
           </>
         )}
+        </div>
       </main>
     </div>
   );

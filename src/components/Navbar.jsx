@@ -1,201 +1,323 @@
 import React, { useState } from 'react';
-import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { NavLink, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
-  Trophy, BookOpen, History, BarChart2, User, LayoutDashboard,
-  Shield, LogOut, CheckCircle, Menu, X, ChevronDown, Award
+  GraduationCap, Bell, Menu, X, LogOut, LayoutDashboard
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-const Navbar = () => {
+export const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAdmin, logout } = useAuth();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
-  // Student name/email from localStorage or AuthContext
-  const studentName = user?.name || localStorage.getItem('mentijee_student_name') || 'Student';
-  const studentEmail = user?.email || localStorage.getItem('mentijee_student_email') || 'student@mentijee.com';
+  const studentName = user?.name || (user?.email ? user.email.split('@')[0] : 'Student');
+  const studentInitial = studentName ? studentName.charAt(0).toUpperCase() : 'S';
 
-  const navItems = [
-    { label: 'Dashboard', path: '/', icon: <LayoutDashboard size={18} /> },
-    { label: 'Practice', path: '/subjects', icon: <BookOpen size={18} /> },
-    { label: 'Contests', path: '/contests', icon: <Trophy size={18} /> },
-    { label: 'Test History', path: '/history', icon: <History size={18} /> },
-    { label: 'Performance', path: '/performance', icon: <BarChart2 size={18} /> },
+  const handleLogout = async () => {
+    setProfileDropdownOpen(false);
+    await logout();
+    navigate('/login');
+  };
+
+  const navLinks = [
+    { label: 'Home', path: '/' },
+    { label: 'Practice', path: '/subjects' },
+    { label: 'Contests', path: '/contests' },
+    { label: 'About', path: '/#about', isAnchor: true },
   ];
 
+  // If logged in as student, add Dashboard link
+  if (user && !isAdmin) {
+    navLinks.splice(1, 0, { label: 'Dashboard', path: '/dashboard' });
+  }
+
+  const handleAnchorClick = (path) => {
+    setMobileMenuOpen(false);
+    if (path.startsWith('/#')) {
+      const id = path.substring(2);
+      if (location.pathname === '/') {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        navigate('/');
+        setTimeout(() => {
+          const el = document.getElementById(id);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 120);
+      }
+    }
+  };
+
   return (
-    <>
-      <header className="menti-navbar">
-        <div className="menti-navbar-inner">
-          {/* Brand Logo */}
-          <div className="menti-brand" onClick={() => navigate('/')}>
-            <div className="menti-logo-badge">
-              <span className="menti-logo-text">M</span>
-            </div>
-            <div className="menti-brand-details">
-              <div className="menti-brand-name">
-                Menti<span>JEE</span>
-              </div>
-              <span className="menti-brand-tag">EXCELLENCE PLATFORM</span>
-            </div>
+    <header className="mj-navbar">
+      <div className="mj-navbar-inner">
+        {/* Brand Logo with Graduation Cap */}
+        <div className="mj-brand" onClick={() => navigate('/')}>
+          <div className="mj-brand-icon">
+            <GraduationCap size={22} />
           </div>
-
-          {/* Desktop Navigation */}
-          <nav className="menti-nav-links">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={({ isActive }) =>
-                  `menti-nav-item ${isActive || (item.path === '/' && location.pathname === '/') ? 'active' : ''}`
-                }
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </NavLink>
-            ))}
-          </nav>
-
-          {/* Right Action / Profile */}
-          <div className="menti-nav-actions">
-            {isAdmin && (
-              <button
-                className="menti-admin-badge-btn"
-                onClick={() => navigate('/admin/contests')}
-                title="Admin Control Center"
-              >
-                <Shield size={15} />
-                <span>Admin Panel</span>
-              </button>
-            )}
-
-            <div className="menti-profile-wrapper">
-              <button
-                className="menti-profile-trigger"
-                onClick={() => setProfileOpen(!profileOpen)}
-                aria-label="Student Profile"
-              >
-                <div className="menti-avatar">
-                  {studentName.charAt(0).toUpperCase()}
-                </div>
-                <div className="menti-profile-text">
-                  <span className="menti-profile-name">{studentName}</span>
-                  <span className="menti-profile-role">JEE Aspirant</span>
-                </div>
-                <ChevronDown size={14} className={`menti-chevron ${profileOpen ? 'rotate' : ''}`} />
-              </button>
-
-              {profileOpen && (
-                <div className="menti-profile-dropdown" onClick={(e) => e.stopPropagation()}>
-                  <div className="dropdown-header">
-                    <div className="dropdown-avatar">{studentName.charAt(0).toUpperCase()}</div>
-                    <div>
-                      <div className="dropdown-name">{studentName}</div>
-                      <div className="dropdown-email">{studentEmail}</div>
-                    </div>
-                  </div>
-
-                  <div className="dropdown-divider" />
-
-                  <div className="dropdown-info-row">
-                    <span className="dropdown-info-label">Target Exam</span>
-                    <span className="dropdown-info-val">JEE Main & Adv 2026</span>
-                  </div>
-                  <div className="dropdown-info-row">
-                    <span className="dropdown-info-label">Platform Status</span>
-                    <span className="dropdown-info-val" style={{ color: 'var(--color-success)' }}>
-                      Active Member
-                    </span>
-                  </div>
-
-                  <div className="dropdown-divider" />
-
-                  {isAdmin ? (
-                    <button
-                      className="dropdown-item"
-                      onClick={() => {
-                        setProfileOpen(false);
-                        navigate('/admin/contests');
-                      }}
-                    >
-                      <Shield size={16} /> Admin Contests Management
-                    </button>
-                  ) : (
-                    <button
-                      className="dropdown-item"
-                      onClick={() => {
-                        setProfileOpen(false);
-                        navigate('/admin/login');
-                      }}
-                    >
-                      <Shield size={16} /> Admin Sign In
-                    </button>
-                  )}
-
-                  {user && (
-                    <button
-                      className="dropdown-item logout"
-                      onClick={() => {
-                        setProfileOpen(false);
-                        logout();
-                        navigate('/');
-                      }}
-                    >
-                      <LogOut size={16} /> Sign Out
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Mobile menu toggle */}
-            <button
-              className="menti-mobile-toggle"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle navigation"
-            >
-              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
-          </div>
+          <span className="mj-brand-title">
+            Menti<span>JEE</span>
+          </span>
         </div>
 
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div className="menti-mobile-menu">
-            {navItems.map((item) => (
+        {/* Desktop Navigation Links */}
+        <nav className="mj-nav-menu">
+          {navLinks.map((item) => {
+            if (item.isAnchor) {
+              return (
+                <button
+                  key={item.label}
+                  onClick={() => handleAnchorClick(item.path)}
+                  className="mj-nav-link"
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', font: 'inherit' }}
+                >
+                  {item.label}
+                </button>
+              );
+            }
+            return (
               <NavLink
                 key={item.path}
                 to={item.path}
                 className={({ isActive }) =>
-                  `menti-mobile-item ${isActive ? 'active' : ''}`
+                  `mj-nav-link ${isActive ? 'active' : ''}`
                 }
+              >
+                {item.label}
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        {/* Right Actions */}
+        <div className="mj-nav-actions">
+          {user ? (
+            <>
+              {/* Notification Bell */}
+              <button
+                className="mj-icon-btn"
+                title="Notifications"
+                onClick={() => {}}
+                aria-label="Notifications"
+              >
+                <Bell size={18} />
+                <span className="mj-badge-dot"></span>
+              </button>
+
+              {/* Profile Avatar & Dropdown */}
+              <div style={{ position: 'relative' }}>
+                <div
+                  className="mj-avatar"
+                  onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+                  title={studentName}
+                >
+                  {studentInitial}
+                </div>
+
+                {profileDropdownOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      right: 0,
+                      top: '120%',
+                      background: '#ffffff',
+                      borderRadius: '12px',
+                      padding: '0.85rem',
+                      width: '240px',
+                      boxShadow: '0 10px 30px rgba(8, 36, 92, 0.15)',
+                      border: '1px solid #E2E8F0',
+                      zIndex: 200,
+                    }}
+                  >
+                    <div style={{ padding: '0.4rem 0.5rem 0.75rem', borderBottom: '1px solid #E2E8F0' }}>
+                      <div style={{ fontWeight: 800, color: '#10264F', fontSize: '0.95rem' }}>
+                        {studentName}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: '#64748B', wordBreak: 'break-all' }}>
+                        {user.email}
+                      </div>
+                      <div style={{ marginTop: '0.35rem' }}>
+                        <span style={{
+                          display: 'inline-block',
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                          padding: '0.15rem 0.5rem',
+                          borderRadius: '9999px',
+                          background: isAdmin ? '#F5F3FF' : '#EFF6FF',
+                          color: isAdmin ? '#7C3AED' : '#2563EB',
+                        }}>
+                          {user.role || 'STUDENT'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div style={{ padding: '0.5rem 0' }}>
+                      {isAdmin ? (
+                        <button
+                          onClick={() => { setProfileDropdownOpen(false); navigate('/admin/contests'); }}
+                          style={{
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.6rem',
+                            padding: '0.5rem 0.6rem',
+                            background: 'transparent',
+                            border: 'none',
+                            fontSize: '0.88rem',
+                            fontWeight: 600,
+                            color: '#10264F',
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <LayoutDashboard size={16} /> Admin Portal
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => { setProfileDropdownOpen(false); navigate('/dashboard'); }}
+                          style={{
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.6rem',
+                            padding: '0.5rem 0.6rem',
+                            background: 'transparent',
+                            border: 'none',
+                            fontSize: '0.88rem',
+                            fontWeight: 600,
+                            color: '#10264F',
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <LayoutDashboard size={16} /> Student Dashboard
+                        </button>
+                      )}
+
+                      <button
+                        onClick={handleLogout}
+                        style={{
+                          width: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.6rem',
+                          padding: '0.5rem 0.6rem',
+                          background: 'transparent',
+                          border: 'none',
+                          fontSize: '0.88rem',
+                          fontWeight: 600,
+                          color: '#DC2626',
+                          borderRadius: '6px',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <LogOut size={16} /> Sign Out
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="mj-btn mj-btn-link">
+                Login
+              </Link>
+              <Link to="/register" className="mj-btn mj-btn-royal">
+                Get Started
+              </Link>
+            </>
+          )}
+
+          {/* Mobile Menu Hamburger */}
+          <button
+            className="mj-icon-btn"
+            style={{ display: 'none' }}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle Navigation"
+            id="mj-mobile-menu-toggle"
+          >
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div style={{
+          background: '#ffffff',
+          borderTop: '1px solid #E2E8F0',
+          padding: '1rem 1.5rem',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.8rem',
+        }}>
+          {navLinks.map((item) => (
+            <div key={item.label}>
+              {item.isAnchor ? (
+                <button
+                  onClick={() => handleAnchorClick(item.path)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: '0.5rem 0',
+                    font: 'inherit',
+                    fontWeight: 600,
+                    color: '#10264F',
+                    fontSize: '1rem',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    width: '100%',
+                  }}
+                >
+                  {item.label}
+                </button>
+              ) : (
+                <Link
+                  to={item.path}
+                  onClick={() => setMobileMenuOpen(false)}
+                  style={{
+                    textDecoration: 'none',
+                    fontWeight: 600,
+                    color: '#10264F',
+                    fontSize: '1rem',
+                    display: 'block',
+                    padding: '0.5rem 0',
+                  }}
+                >
+                  {item.label}
+                </Link>
+              )}
+            </div>
+          ))}
+
+          {!user && (
+            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+              <Link
+                to="/login"
+                className="mj-btn mj-btn-outline"
+                style={{ flex: 1 }}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                {item.icon}
-                <span>{item.label}</span>
-              </NavLink>
-            ))}
-            <div className="mobile-divider" />
-            <button
-              className="menti-mobile-item admin"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                navigate(isAdmin ? '/admin/contests' : '/admin/login');
-              }}
-            >
-              <Shield size={18} />
-              <span>{isAdmin ? 'Admin Dashboard' : 'Admin Login'}</span>
-            </button>
-          </div>
-        )}
-      </header>
-      {profileOpen && (
-        <div className="menti-backdrop" onClick={() => setProfileOpen(false)} />
+                Login
+              </Link>
+              <Link
+                to="/register"
+                className="mj-btn mj-btn-royal"
+                style={{ flex: 1 }}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Get Started
+              </Link>
+            </div>
+          )}
+        </div>
       )}
-    </>
+    </header>
   );
 };
 

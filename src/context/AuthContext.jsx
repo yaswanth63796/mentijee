@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { login as apiLogin, logout as apiLogout, getMe } from '../api/authApi';
+import { login as apiLogin, logout as apiLogout, getMe, register as apiRegister } from '../api/authApi';
 
 const AuthContext = createContext();
 
@@ -25,7 +25,7 @@ export const AuthProvider = ({ children }) => {
             localStorage.setItem('mentijee_user', JSON.stringify(userData));
           }
         } catch (err) {
-          // If expired or invalid, keep stored user or clear
+          // If expired or invalid, clear credentials
           if (err.response?.status === 401) {
             localStorage.removeItem('mentijee_auth_header');
             localStorage.removeItem('mentijee_user');
@@ -43,9 +43,17 @@ export const AuthProvider = ({ children }) => {
     const res = await apiLogin(email, password);
     if (res && res.status === 'success') {
       setUser(res);
+      // Also sync student name and email in localStorage for contest practice
+      if (res.name) localStorage.setItem('mentijee_student_name', res.name);
+      if (res.email) localStorage.setItem('mentijee_student_email', res.email);
       return { success: true, user: res };
     }
     return { success: false, message: res?.message || 'Login failed' };
+  };
+
+  const register = async (userData) => {
+    const res = await apiRegister(userData);
+    return res;
   };
 
   const logout = async () => {
@@ -57,8 +65,12 @@ export const AuthProvider = ({ children }) => {
     user && (user.role === 'ADMIN' || user.role === 'ROLE_ADMIN')
   );
 
+  const isStudent = Boolean(
+    user && (user.role === 'STUDENT' || user.role === 'ROLE_STUDENT' || user.role === 'USER')
+  );
+
   return (
-    <AuthContext.Provider value={{ user, isAdmin, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, isAdmin, isStudent, loading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -4,7 +4,7 @@ import {
   History, ChevronRight, Clock, Trophy, CheckCircle2, XCircle,
   BarChart2, ArrowLeft, AlertCircle, Search, RefreshCw
 } from 'lucide-react';
-import Navbar from '../components/Navbar';
+import StudentSidebar from '../components/StudentSidebar';
 import { getTestHistory } from '../api/testResultApi';
 
 const ITEMS_PER_PAGE = 8;
@@ -75,10 +75,11 @@ const TestHistory = () => {
   const paginated = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
 
   return (
-    <div className="menti-page-wrapper">
-      <Navbar />
+    <div className="mj-dashboard-layout">
+      <StudentSidebar activeItem="dashboard" />
 
-      <main className="history-page">
+      <main className="mj-dashboard-main">
+        <div className="mj-dashboard-content" style={{ paddingTop: '2.5rem' }}>
         {/* Page header */}
         <div className="history-header">
           <div>
@@ -253,6 +254,7 @@ const TestHistory = () => {
             )}
           </>
         )}
+        </div>
       </main>
     </div>
   );
